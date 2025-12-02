@@ -1,0 +1,91 @@
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+
+
+public class MinHeap {
+    private List<Integer> heap;
+    private int size;
+
+    public MinHeap() {
+        this.heap = new ArrayList<>();
+        this.heap.add(null); // elemento dummy no índice 0
+        this.size = 0;
+    }
+
+    public int size() {
+        return size;
+    }
+
+    private int parent(int i) {
+        return i / 2;
+    }
+
+    private int leftChild(int i) {
+        return 2 * i;
+    }
+
+    private int rightChild(int i) {
+        return 2 * i + 1;
+    }
+
+    private void swap(int i, int j) {
+        int temp = heap.get(i);
+        heap.set(i, heap.get(j));
+        heap.set(j, temp);
+    }
+
+
+    private void minHeapify(int i) {
+        int left = leftChild(i);
+        int right = rightChild(i);
+        int smallest = i;
+
+        if (left <= size && heap.get(left) < heap.get(smallest)) {
+            smallest = left;
+        }
+        if (right <= size && heap.get(right) < heap.get(smallest)) {
+            smallest = right;
+        }
+
+        if (smallest != i) {
+            swap(i, smallest);
+            minHeapify(smallest);
+        }
+    }
+
+
+    public void insert(int key) {
+        heap.add(key);
+        size++;
+        int i = size;
+
+        while (i > 1 && heap.get(parent(i)) > heap.get(i)) {
+            swap(i, parent(i));
+            i = parent(i);
+        }
+    }
+
+
+    public int extractMin() {
+        if (size == 0) {
+            throw new NoSuchElementException("Heap está vazio.");
+        }
+
+        int minVal = heap.get(1);
+        heap.set(1, heap.get(size));
+        heap.remove(size);
+        size--;
+
+        if (size > 0) {
+            minHeapify(1);
+        }
+
+        return minVal;
+    }
+
+    @Override
+    public String toString() {
+        return heap.subList(1, heap.size()).toString();
+    }
+}
